@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ApexCalc - Premium Responsive Calculator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        oled: '#000000',
+                        slateDark: '#0f172a',
+                    },
+                    boxShadow: {
+                        'neo-light': '5px 5px 10px #d1d5db, -5px -5px 10px #ffffff',
+                        'neo-dark': '5px 5px 10px #020617, -5px -5px 10px #1e293b',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .mono-display {
+            font-family: 'Share Tech Mono', monospace;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.5);
+            border-radius: 10px;
+        }
+        .btn-active-effect {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.1s ease, filter 0.1s ease;
+        }
+        .btn-active-effect:active, .btn-active-kbd {
+            transform: scale(0.92);
+            filter: brightness(0.9);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-slate-800 dark:bg-slate-900 dark:text-gray-100 min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Header / Navigation Bar -->
+    <header class="w-full max-w-6xl mx-auto px-4 py-4 flex justify-between items-center z-10">
+        <div class="flex items-center gap-2">
+            <div class="p-2 bg-indigo-600 rounded-lg text-white shadow-md shadow-indigo-500/20">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold tracking-tight">ApexCalc</h1>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Premium Smart Calculator</p>
+            </div>
+        </div>
+
+        <!-- Controls (Theme & History Toggle) -->
+        <div class="flex items-center gap-3">
+            <!-- Theme Selector -->
+            <div class="relative inline-block text-left" id="themeDropdownContainer">
+                <button id="themeToggleBtn" class="flex items-center gap-2 p-2 rounded-lg bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm text-sm font-medium hover:bg-gray-100 dark:hover:bg-slate-700 transition">
+                    <span id="themeActiveIcon">
+                        <!-- Default Sun Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-500" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd" />
+                        </svg>
+                    </span>
+                    <span id="themeActiveLabel" class="hidden sm:inline">Light Mode</span>
+                </button>
+                <!-- Theme Dropdown Menu -->
+                <div id="themeMenu" class="hidden absolute right-0 mt-2 w-44 rounded-xl shadow-lg bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 py-1 z-50">
+                    <button onclick="setTheme('light')" class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-left hover:bg-gray-100 dark:hover:bg-slate-700/50">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 9h-1m14.071+8.071l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        Light Mode
+                    </button>
+                    <button onclick="setTheme('slate')" class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-left hover:bg-gray-100 dark:hover:bg-slate-700/50">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                        Slate Dark
+                    </button>
+                    <button onclick="setTheme('oled')" class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-left hover:bg-gray-100 dark:hover:bg-slate-700/50">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        OLED Black
+                    </button>
+                </div>
+            </div>
+
+            <!-- History Panel Toggle -->
+            <button id="historyToggleBtn" class="p-2 rounded-lg bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-sm hover:bg-gray-100 dark:hover:bg-slate-700 transition relative" title="Calculation History">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600 dark:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span id="historyBadge" class="hidden absolute top-0 right-0 block h-2.5 w-2.5 rounded-full ring-2 ring-white dark:ring-slate-800 bg-indigo-600"></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow w-full max-w-6xl mx-auto px-4 py-2 flex flex-col md:flex-row gap-6 items-center justify-center">
+        
+        <!-- Calculator Frame -->
+        <div class="relative w-full max-w-md bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 shadow-xl rounded-[2.5rem] overflow-hidden p-6 transition-all duration-300" id="calculatorCard">
+            
+            <!-- Toast notification for copying/errors -->
+            <div id="toast" class="absolute top-4 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white dark:bg-white dark:text-slate-900 text-xs py-2 px-4 rounded-full shadow-md backdrop-blur-sm flex items-center gap-2 opacity-0 transition-all duration-300 pointer-events-none z-50">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span id="toastMessage">Copied to clipboard!</span>
+            </div>
+
+            <!-- Scientific Mode Toggle -->
+            <div class="flex justify-between items-center mb-4">
+                <span id="calculatorModeLabel" class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-slate-500">Standard Mode</span>
+                <button onclick="toggleScientificMode()" class="text-xs font-semibold py-1 px-3 rounded-full bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/50 hover:bg-indigo-100 transition duration-150">
+                    <span id="scientificToggleText">Scientific Mode</span>
+                </button>
+            </div>
+
+            <!-- Dynamic Display Panel -->
+            <div class="w-full bg-gray-50 dark:bg-slate-900/50 border border-gray-100 dark:border-slate-800 rounded-3xl p-5 mb-5 flex flex-col justify-between items-end relative min-h-[140px] shadow-inner">
+                <!-- Expression view -->
+                <div class="w-full flex justify-between items-center gap-2">
+                    <span class="text-[10px] uppercase font-bold tracking-widest text-indigo-500 bg-indigo-50 dark:bg-indigo-950/50 px-2 py-0.5 rounded-full" id="angleModeIndicator">Rad</span>
+                    <div id="expressionDisplay" class="text-gray-400 dark:text-slate-500 text-right overflow-x-auto whitespace-nowrap text-lg w-full max-w-full custom-scroll h-8 select-all" dir="ltr">0</div>
+                </div>
+                <!-- Interactive Main Result Display -->
+                <div class="w-full flex flex-col items-end mt-2">
+                    <div id="resultDisplay" class="mono-display text-4xl sm:text-5xl font-semibold tracking-tight text-right w-full overflow-x-auto whitespace-nowrap scrollbar-none select-all select-none">0</div>
+                    <div id="realtimePreview" class="text-xs text-gray-400 dark:text-slate-500 h-4 mt-1 font-medium italic"></div>
+                </div>
+            </div>
+
+            <!-- Buttons Grid -->
+            <div class="flex flex-col gap-3">
+                <!-- Toggleable Scientific Grid Panel -->
+                <div id="scientificPanel" class="hidden grid grid-cols-5 gap-2.5 transition-all duration-300 border-b border-gray-100 dark:border-slate-700/60 pb-3 mb-1">
+                    <button data-key="rad" onclick="toggleAngleMode()" class="btn-active-effect flex flex-col items-center justify-center p-2 rounded-xl text-[11px] font-semibold bg-gray-100/70 hover:bg-gray-200 dark:bg-slate-700/50 dark:hover:bg-slate-700 text-gray-600 dark:text-slate-300" id="angleModeToggle">
+                        <span>Rad/Deg</span>
+                    </button>
+                    <button data-key="sin" onclick="handleScientificInput('sin')" class="btn-active-effect p-2.5 rounded-xl text-xs font-semibold bg-gray-100/70 hover:bg-gray-200 dark:bg-slate-700/50 dark:hover:bg-slate-700 text-gray-600 dark:text-slate-300">sin</button>
+                    <button data-key="cos" onclick="handleScientificInput('cos')" class="btn-active-effect p-2.5 rounded-xl text-xs font-semibold bg-gray-100/70 hover:bg-gray-200 dark:bg-slate-700/50 dark:hover:bg-slate-700 text-gray-600 dark:text-slate-300">cos</button>
+                    <button data-key="tan" onclick="handleScientificInput('tan')" class="btn-active-effect p-2.5 rounded-xl text-xs font-semibold bg-gray-100/70 hover:bg-gray-200 dark:bg-slate-700/50 dark:hover:bg-slate-700 text-gray-600 dark:text-slate-300">tan</button>
+                    <button data-key="pi" onclick="appendCharacter('π')" class="btn-active-effect p-2.5 rounded-xl text-xs font-semibold bg-gray-100/70 hover:bg-gray-200 dark:bg-slate-700/50 dark:hover:bg-slate-700 text-gray-600 dark:text-slate-300">π</button>
+                    
+                    <button data-key="ln" onclick="handleScientificInput('ln')" class="btn-active-effect p-2.5 rounded-xl text-xs font-semibold bg-gray-100/70 hover:bg-gray-200 dark:bg-slate-700/50 dark:hover:bg-slate-700 text-gray-600 dark:text-slate-300">ln</button>
+                    <button data-key="log" onclick="handleScientificInput('log')" class="btn-active-effect p-2.5 rounded-xl text-xs font-semibold bg-gray-100/70 hover:bg-gray-200 dark:bg-slate-700/50 dark:hover:bg-slate-700 text-gray-600 dark:text-slate-300">log</button>
+                    <button data-key="sqrt" onclick="handleScientificInput('√')" class="btn-active-effect p-2.5 rounded-xl text-xs font-semibold bg-gray-100/70 hover:bg-gray-200 dark:bg-slate-700/50 dark:hover:bg-slate-700 text-gray-600 dark:text-slate-300">√</button>
+                    <button data-key="power" onclick="appendCharacter('^')" class="btn-active-effect p-2.5 rounded-xl text-xs font-semibold bg-gray-100/70 hover:bg-gray-200 dark:bg-slate-700/50 dark:hover:bg-slate-700 text-gray-600 dark:text-slate-300">x<sup>y</sup></button>
+                    <button data-key="e" onclick="appendCharacter('e')" class="btn-active-effect p-2.5 rounded-xl text-xs font-semibold bg-gray-100/70 hover:bg-gray-200 dark:bg-slate-700/50 dark:hover:bg-slate-700 text-gray-600 dark:text-slate-300">e</button>
+
+                    <button data-key="(" onclick="appendCharacter('(')" class="btn-active-effect p-2 rounded-xl text-xs font-bold bg-indigo-50/50 text-indigo-600 dark:bg-indigo-950/20 dark:text-indigo-400 hover:bg-indigo-100/40">(</button>
+                    <button data-key=")" onclick="appendCharacter(')')" class="btn-active-effect p-2 rounded-xl text-xs font-bold bg-indigo-50/50 text-indigo-600 dark:bg-indigo-950/20 dark:text-indigo-400 hover:bg-indigo-100/40">)</button>
+                    <button data-key="abs" onclick="handleScientificInput('abs')" class="btn-active-effect p-2 rounded-xl text-xs font-semibold bg-gray-100/70 hover:bg-gray-200 dark:bg-slate-700/50 dark:hover:bg-slate-700 text-gray-600 dark:text-slate-300">|x|</button>
+                    <button data-key="fact" onclick="appendCharacter('!')" class="btn-active-effect p-2 rounded-xl text-xs font-semibold bg-gray-100/70 hover:bg-gray-200 dark:bg-slate-700/50 dark:hover:bg-slate-700 text-gray-600 dark:text-slate-300">x!</button>
+                    <button data-key="mod" onclick="appendCharacter('mod')" class="btn-active-effect p-2 rounded-xl text-xs font-semibold bg-gray-100/70 hover:bg-gray-200 dark:bg-slate-700/50 dark:hover:bg-slate-700 text-gray-600 dark:text-slate-300">mod</button>
+                </div>
+
+                <!-- Standard Keypad Grid -->
+                <div class="grid grid-cols-4 gap-3 text-lg font-semibold">
+                    <!-- Row 1: Operations & Clear -->
+                    <button data-key="clear" onclick="clearAll()" class="btn-active-effect bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/30 dark:text-rose-400 p-4 rounded-2xl flex items-center justify-center transition">
+                        C
+                    </button>
+                    <button data-key="backspace" onclick="deleteLast()" class="btn-active-effect bg-amber-50 hover:bg-amber-100 text-amber-600 dark:bg-amber-950/30 dark:text-amber-400 p-4 rounded-2xl flex items-center justify-center transition" title="Backspace">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z" />
+                        </svg>
+                    </button>
+                    <button data-key="%" onclick="appendCharacter('%')" class="btn-active-effect bg-indigo-50 hover:bg-indigo-100 text-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400 p-4 rounded-2xl flex items-center justify-center transition">
+                        %
+                    </button>
+                    <button data-key="/" onclick="appendCharacter('÷')" class="btn-active-effect bg-indigo-500 hover:bg-indigo-600 text-white p-4 rounded-2xl flex items-center justify-center shadow-md shadow-indigo-500/20 transition">
+                        ÷
+                    </button>
+
+                    <!-- Row 2: 7, 8, 9, * -->
+                    <button data-key="7" onclick="appendCharacter('7')" class="btn-active-effect bg-gray-100/80 hover:bg-gray-200/90 text-gray-800 dark:bg-slate-700/60 dark:hover:bg-slate-700 dark:text-gray-100 p-4 rounded-2xl flex items-center justify-center transition">
+                        7
+                    </button>
+                    <button data-key="8" onclick="appendCharacter('8')" class="btn-active-effect bg-gray-100/80 hover:bg-gray-200/90 text-gray-800 dark:bg-slate-700/60 dark:hover:bg-slate-700 dark:text-gray-100 p-4 rounded-2xl flex items-center justify-center transition">
+                        8
+                    </button>
+                    <button data-key="9" onclick="appendCharacter('9')" class="btn-active-effect bg-gray-100/80 hover:bg-gray-200/90 text-gray-800 dark:bg-slate-700/60 dark:hover:bg-slate-700 dark:text-gray-100 p-4 rounded-2xl flex items-center justify-center transition">
+                        9
+                    </button>
+                    <button data-key="*" onclick="appendCharacter('×')" class="btn-active-effect bg-indigo-500 hover:bg-indigo-600 text-white p-4 rounded-2xl flex items-center justify-center shadow-md shadow-indigo-500/20 transition">
+                        ×
+                    </button>
+
+                    <!-- Row 3: 4, 5, 6, - -->
+                    <button data-key="4" onclick="appendCharacter('4')" class="btn-active-effect bg-gray-100/80 hover:bg-gray-200/90 text-gray-800 dark:bg-slate-700/60 dark:hover:bg-slate-700 dark:text-gray-100 p-4 rounded-2xl flex items-center justify-center transition">
+                        4
+                    </button>
+                    <button data-key="5" onclick="appendCharacter('5')" class="btn-active-effect bg-gray-100/80 hover:bg-gray-200/90 text-gray-800 dark:bg-slate-700/60 dark:hover:bg-slate-700 dark:text-gray-100 p-4 rounded-2xl flex items-center justify-center transition">
+                        5
+                    </button>
+                    <button data-key="6" onclick="appendCharacter('6')" class="btn-active-effect bg-gray-100/80 hover:bg-gray-200/90 text-gray-800 dark:bg-slate-700/60 dark:hover:bg-slate-700 dark:text-gray-100 p-4 rounded-2xl flex items-center justify-center transition">
+                        6
+                    </button>
+                    <button data-key="-" onclick="appendCharacter('-')" class="btn-active-effect bg-indigo-500 hover:bg-indigo-600 text-white p-4 rounded-2xl flex items-center justify-center shadow-md shadow-indigo-500/20 transition">
+                        -
+                    </button>
+
+                    <!-- Row 4: 1, 2, 3, + -->
+                    <button data-key="1" onclick="appendCharacter('1')" class="btn-active-effect bg-gray-100/80 hover:bg-gray-200/90 text-gray-800 dark:bg-slate-700/60 dark:hover:bg-slate-700 dark:text-gray-100 p-4 rounded-2xl flex items-center justify-center transition">
+                        1
+                    </button>
+                    <button data-key="2" onclick="appendCharacter('2')" class="btn-active-effect bg-gray-100/80 hover:bg-gray-200/90 text-gray-800 dark:bg-slate-700/60 dark:hover:bg-slate-700 dark:text-gray-100 p-4 rounded-2xl flex items-center justify-center transition">
+                        2
+                    </button>
+                    <button data-key="3" onclick="appendCharacter('3')" class="btn-active-effect bg-gray-100/80 hover:bg-gray-200/90 text-gray-800 dark:bg-slate-700/60 dark:hover:bg-slate-700 dark:text-gray-100 p-4 rounded-2xl flex items-center justify-center transition">
+                        3
+                    </button>
+                    <button data-key="+" onclick="appendCharacter('+')" class="btn-active-effect bg-indigo-500 hover:bg-indigo-600 text-white p-4 rounded-2xl flex items-center justify-center shadow-md shadow-indigo-500/20 transition">
+                        +
+                    </button>
+
+                    <!-- Row 5: 0, ., ±, = -->
+                    <button data-key="0" onclick="appendCharacter('0')" class="btn-active-effect bg-gray-100/80 hover:bg-gray-200/90 text-gray-800 dark:bg-slate-700/60 dark:hover:bg-slate-700 dark:text-gray-100 p-4 rounded-2xl flex items-center justify-center transition">
+                        0
+                    </button>
+                    <button data-key="." onclick="appendCharacter('.')" class="btn-active-effect bg-gray-100/80 hover:bg-gray-200/90 text-gray-800 dark:bg-slate-700/60 dark:hover:bg-slate-700 dark:text-gray-100 p-4 rounded-2xl flex items-center justify-center transition">
+                        .
+                    </button>
+                    <button data-key="neg" onclick="toggleNegation()" class="btn-active-effect bg-gray-100/80 hover:bg-gray-200/90 text-gray-800 dark:bg-slate-700/60 dark:hover:bg-slate-700 dark:text-gray-100 p-4 rounded-2xl flex items-center justify-center transition" title="Toggle Positive/Negative">
+                        ±
+                    </button>
+                    <button data-key="=" id="equalsBtn" onclick="evaluateExpression()" class="btn-active-effect bg-emerald-500 hover:bg-emerald-600 text-white p-4 rounded-2xl flex items-center justify-center shadow-md shadow-emerald-500/20 transition">
+                        =
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Side-Panel / Floating Drawer -->
+        <div id="historyPanel" class="w-full max-w-sm bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 shadow-xl rounded-[2.5rem] p-6 flex flex-col h-[520px] transition-all duration-300 md:block hidden">
+            <div class="flex justify-between items-center pb-4 border-b border-gray-100 dark:border-slate-700/80 mb-4">
+                <div class="flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <h2 class="font-bold text-gray-800 dark:text-gray-100">Calculation History</h2>
+                </div>
+                <button onclick="clearHistory()" class="text-xs font-semibold text-rose-500 hover:text-rose-600 dark:text-rose-400 flex items-center gap-1 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    </svg>
+                    Clear All
+                </button>
+            </div>
+
+            <!-- List of History Logs -->
+            <div id="historyList" class="flex-grow overflow-y-auto custom-scroll space-y-3 pr-1">
+                <!-- Fallback empty state -->
+                <div id="historyEmptyState" class="h-full flex flex-col items-center justify-center text-center text-gray-400 dark:text-slate-500 py-12">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mb-3 stroke-current" fill="none" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                    </svg>
+                    <p class="text-sm font-medium">Your logs will appear here</p>
+                    <p class="text-[11px] mt-1 max-w-[200px]">Perform some calculations to start tracking operations.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Interactive Interactive Instructions & Shortcuts -->
+    <footer class="w-full max-w-6xl mx-auto px-4 py-4 text-center">
+        <p class="text-xs text-gray-400 dark:text-slate-500">
+            Keyboard Shortcuts: <kbd class="px-1.5 py-0.5 bg-gray-200 dark:bg-slate-800 rounded">0-9</kbd> digits, <kbd class="px-1.5 py-0.5 bg-gray-200 dark:bg-slate-800 rounded">+</kbd> <kbd class="px-1.5 py-0.5 bg-gray-200 dark:bg-slate-800 rounded">-</kbd> <kbd class="px-1.5 py-0.5 bg-gray-200 dark:bg-slate-800 rounded">*</kbd> <kbd class="px-1.5 py-0.5 bg-gray-200 dark:bg-slate-800 rounded">/</kbd> operators, <kbd class="px-1.5 py-0.5 bg-gray-200 dark:bg-slate-800 rounded">Enter</kbd> evaluate, <kbd class="px-1.5 py-0.5 bg-gray-200 dark:bg-slate-800 rounded">Backspace</kbd> delete, <kbd class="px-1.5 py-0.5 bg-gray-200 dark:bg-slate-800 rounded">Esc</kbd> clear.
+        </p>
+        <p class="text-[11px] text-gray-400 dark:text-slate-600 mt-2">
+            Designed with absolute mathematical precision. © 2026 ApexCalc.
+        </p>
+    </footer>
+
+    <!-- App Logic Script -->
+    <script>
+        let expression = '';
+        let evaluated = false;
+        let isScientific = false;
+        let isRadMode = true;
+        let history = [];
+
+        const expressionDisplay = document.getElementById('expressionDisplay');
+        const resultDisplay = document.getElementById('resultDisplay');
+        const realtimePreview = document.getElementById('realtimePreview');
+        const historyList = document.getElementById('historyList');
+        const historyEmptyState = document.getElementById('historyEmptyState');
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const themeMenu = document.getElementById('themeMenu');
+        const themeActiveIcon = document.getElementById('themeActiveIcon');
+        const themeActiveLabel = document.getElementById('themeActiveLabel');
+        const historyBadge = document.getElementById('historyBadge');
+        const angleModeIndicator = document.getElementById('angleModeIndicator');
+        const angleModeToggle = document.getElementById('angleModeToggle');
+        const scientificPanel = document.getElementById('scientificPanel');
+        const scientificToggleText = document.getElementById('scientificToggleText');
+        const calculatorModeLabel = document.getElementById('calculatorModeLabel');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+
+        window.onload = function() {
+            initTheme();
+            updateDisplay();
+            setupDropdownHandlers();
+        }
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('calc-theme') || 'slate';
+            setTheme(savedTheme);
+        }
+
+        function setTheme(theme) {
+            const html = document.documentElement;
+            html.classList.remove('dark');
+            html.classList.remove('bg-black');
+            document.body.classList.remove('bg-oled');
+            
+            if (theme === 'light') {
+                themeActiveIcon.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-500" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd" />
+                    </svg>
+                `;
+                themeActiveLabel.textContent = "Light Mode";
+            } else if (theme === 'slate') {
+                html.classList.add('dark');
+                themeActiveIcon.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
+                    </svg>
+                `;
+                themeActiveLabel.textContent = "Slate Dark";
+            } else if (theme === 'oled') {
+                html.classList.add('dark');
+                document.body.classList.add('bg-oled');
+                themeActiveIcon.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                `;
+                themeActiveLabel.textContent = "OLED Black";
+            }
+            
+            localStorage.setItem('calc-theme', theme);
+            themeMenu.classList.add('hidden');
+        }
+
+        function setupDropdownHandlers() {
+            themeToggleBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                themeMenu.classList.toggle('hidden');
+            });
+            document.addEventListener('click', () => {
+                themeMenu.classList.add('hidden');
+            });
+            
+            const historyToggleBtn = document.getElementById('historyToggleBtn');
+            const historyPanel = document.getElementById('historyPanel');
+            historyToggleBtn.addEventListener('click', () => {
+                historyPanel.classList.toggle('hidden');
+                historyBadge.classList.add('hidden');
+            });
+        }
+
+        function showToast(message, isSuccess = true) {
+            toastMessage.textContent = message;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            
+            const icon = toast.querySelector('svg');
+            if (isSuccess) {
+                icon.classList.remove('text-rose-400');
+                icon.classList.add('text-emerald-400');
+            } else {
+                icon.classList.remove('text-emerald-400');
+                icon.classList.add('text-rose-400');
+            }
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        function toggleScientificMode() {
+            isScientific = !isScientific;
+            if (isScientific) {
+                scientificPanel.classList.remove('hidden');
+                scientificToggleText.textContent = "Basic Mode";
+                calculatorModeLabel.textContent = "Scientific Mode";
+            } else {
+                scientificPanel.classList.add('hidden');
+                scientificToggleText.textContent = "Scientific Mode";
+                calculatorModeLabel.textContent = "Standard Mode";
+            }
+        }
+
+        function toggleAngleMode() {
+            isRadMode = !isRadMode;
+            angleModeIndicator.textContent = isRadMode ? 'Rad' : 'Deg';
+            if (isRadMode) {
+                angleModeToggle.classList.remove('border', 'border-indigo-500');
+            } else {
+                angleModeToggle.classList.add('border', 'border-indigo-500');
+            }
+            previewResult();
+        }
+
+        function updateDisplay() {
+            let cleanExpr = expression
+                .replace(/\*/g, '×')
+                .replace(/\//g, '÷')
+                .replace(/abs\(/g, '|')
+                .replace(/sqrt\(/g, '√(');
+
+            expressionDisplay.innerHTML = cleanExpr || '0';
+            
+            expressionDisplay.scrollLeft = expressionDisplay.scrollWidth;
+            resultDisplay.scrollLeft = resultDisplay.scrollWidth;
+        }
+
+        function previewResult() {
+            if (!expression || evaluated) {
+                realtimePreview.textContent = '';
+                return;
+            }
+            try {
+                const checkExpr = sanitizeExpression(expression);
+                if (/[\+\-\*\/\^]$/.test(checkExpr.trim())) {
+                    realtimePreview.textContent = '';
+                    return;
+                }
+                const parsedResult = parseAndEvaluate(checkExpr);
+                if (parsedResult !== null && !isNaN(parsedResult) && isFinite(parsedResult)) {
+                    realtimePreview.textContent = `≈ ${formatOutput(parsedResult)}`;
+                } else {
+                    realtimePreview.textContent = '';
+                }
+            } catch (err) {
+                realtimePreview.textContent = '';
+            }
+        }
+
+        function appendCharacter(char) {
+            if (evaluated) {
+                if (['+', '-', '×', '÷', '*', '/', '%', '^', 'mod'].includes(char)) {
+                    expression = resultDisplay.textContent;
+                } else {
+                    expression = '';
+                }
+                evaluated = false;
+            }
+
+            let parsedChar = char;
+            if (char === '×') parsedChar = '*';
+            if (char === '÷') parsedChar = '/';
+
+            const operators = ['+', '-', '*', '/', '^', 'mod'];
+            const lastChar = expression.slice(-1);
+            
+            if (operators.includes(parsedChar)) {
+                if (operators.includes(lastChar)) {
+                    expression = expression.slice(0, -1) + parsedChar;
+                    updateDisplay();
+                    return;
+                }
+                if (expression === '' && parsedChar !== '-') {
+                    return;
+                }
+            }
+
+            if (char === '.') {
+                const parts = expression.split(/[\+\-\*\/\(\)\^]|mod/);
+                const currentChunk = parts[parts.length - 1];
+                if (currentChunk.includes('.')) {
+                return;
+                }
+            }
+
+            expression += parsedChar;
+            updateDisplay();
+            previewResult();
+        }
+
+        function handleScientificInput(func) {
+            if (evaluated) {
+                expression = '';
+                evaluated = false;
+            }
+            expression += func + '(';
+            updateDisplay();
+            previewResult();
+        }
+
+        function toggleNegation() {
+            if (evaluated) {
+                expression = resultDisplay.textContent;
+                evaluated = false;
+            }
+
+            if (expression === '') {
+                expression = '-';
+            } else {
+                const regex = /(-?\d+\.?\d*)$/;
+                const match = expression.match(regex);
+                if (match) {
+                    const matchedNum = match[1];
+                    const inverted = matchedNum.startsWith('-') ? matchedNum.slice(1) : '-' + matchedNum;
+                    expression = expression.replace(regex, inverted);
+                } else {
+                    expression += '-';
+                }
+            }
+            updateDisplay();
+            previewResult();
+        }
+
+        function deleteLast() {
+            if (evaluated) {
+                clearAll();
+                return;
+            }
+            
+            const functions = ['sin(', 'cos(', 'tan(', 'log(', 'abs(', 'sqrt(', 'mod', 'ln('];
+            let deleted = false;
+            for (const func of functions) {
+                if (expression.endsWith(func)) {
+                    expression = expression.slice(0, -func.length);
+                    deleted = true;
+                    break;
+                }
+            }
+
+            if (!deleted) {
+                expression = expression.slice(0, -1);
+            }
+            
+            updateDisplay();
+            previewResult();
+        }
+
+        function clearAll() {
+            expression = '';
+            evaluated = false;
+            resultDisplay.textContent = '0';
+            expressionDisplay.textContent = '0';
+            realtimePreview.textContent = '';
+            resultDisplay.classList.remove('text-2xl', 'text-rose-500');
+            resultDisplay.classList.add('text-4xl', 'sm:text-5xl');
+        }
+
+        function sanitizeExpression(expr) {
+            let processed = expr;
+            let openBrackets = (processed.match(/\(/g) || []).length;
+            let closeBrackets = (processed.match(/\)/g) || []).length;
+            while (openBrackets > closeBrackets) {
+                processed += ')';
+                closeBrackets++;
+            }
+
+            processed = processed.replace(/π/g, Math.PI.toString());
+            processed = processed.replace(/e/g, Math.E.toString());
+
+            processed = processed.replace(/(\d+\.?\d*)%/g, '($1*0.01)');
+
+            return processed;
+        }
+
+        function parseAndEvaluate(sanitizedExpr) {
+            const allowedPattern = /^[0-9\+\-\*\/\(\)\.\s\,a-z\^]*$/i;
+            if (!allowedPattern.test(sanitizedExpr)) {
+                throw new Error("Invalid characters detected");
+            }
+
+            let formatted = sanitizedExpr
+                .replace(/ln\(/g, 'Math.log(')
+                .replace(/log\(/g, 'Math.log10(')
+                .replace(/abs\(/g, 'Math.abs(')
+                .replace(/mod/g, '%');
+
+            while (formatted.includes('^')) {
+                formatted = formatted.replace(/([0-9.]+|\([^)]+\))\^([0-9.]+|\([^)]+\))/g, 'Math.pow($1,$2)');
+            }
+
+            formatted = formatted.replace(/sin\(([^)]+)\)/g, (match, val) => {
+                const angle = evaluateSimple(val);
+                return `Math.sin(${isRadMode ? angle : angle * Math.PI / 180})`;
+            });
+            formatted = formatted.replace(/cos\(([^)]+)\)/g, (match, val) => {
+                const angle = evaluateSimple(val);
+                return `Math.cos(${isRadMode ? angle : angle * Math.PI / 180})`;
+            });
+            formatted = formatted.replace(/tan\(([^)]+)\)/g, (match, val) => {
+                const angle = evaluateSimple(val);
+                return `Math.tan(${isRadMode ? angle : angle * Math.PI / 180})`;
+            });
+
+            formatted = formatted.replace(/√\(([^)]+)\)/g, 'Math.sqrt($1)');
+
+            formatted = formatted.replace(/(\d+)!/g, (match, val) => {
+                return factorial(parseInt(val));
+            });
+
+            return evaluateSimple(formatted);
+        }
+
+        function evaluateSimple(expr) {
+            try {
+                let sanitized = expr.trim().replace(/[\+\-\*\/\%]+$/, "");
+                const evaluator = new Function(`return (${sanitized});`);
+                const out = evaluator();
+                return out;
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function factorial(n) {
+            if (n < 0) return NaN;
+            if (n === 0 || n === 1) return 1;
+            let result = 1;
+            for (let i = 2; i <= n; i++) {
+                result *= i;
+                if (result === Infinity) return Infinity;
+            }
+            return result;
+        }
+
+        function formatOutput(num) {
+            if (isNaN(num)) return 'NaN';
+            if (num === Infinity || num === -Infinity) return 'Infinity';
+            
+            const precision = 12;
+            let strVal = num.toString();
+            if (strVal.includes('.')) {
+                const fixed = Number(num.toFixed(10));
+                return fixed.toString();
+            }
+            return strVal;
+        }
+ 
+        function evaluateExpression() {
+            if (expression === '') return;
+
+            try {
+                const sanitized = sanitizeExpression(expression);
+                const result = parseAndEvaluate(sanitized);
+
+                if (result === null || isNaN(result)) {
+                    throw new Error("Syntax Error");
+                }
+
+                if (!isFinite(result)) {
+                    throw new Error("Cannot divide by zero");
+                }
+
+                const finalOutput = formatOutput(result);
+                
+                saveHistoryLog(expression, finalOutput);
+
+                resultDisplay.textContent = finalOutput;
+                resultDisplay.classList.remove('text-2xl', 'text-rose-500');
+                resultDisplay.classList.add('text-4xl', 'sm:text-5xl');
+
+                expression = finalOutput;
+                evaluated = true;
+                realtimePreview.textContent = '';
+            } catch (err) {
+                resultDisplay.textContent = err.message || "Error";
+                resultDisplay.classList.remove('text-4xl', 'sm:text-5xl');
+                resultDisplay.classList.add('text-2xl', 'text-rose-500');
+                evaluated = true;
+            }
+        }
+
+
+        function saveHistoryLog(expr, res) {
+            let cleanExpr = expr
+                .replace(/\*/g, '×')
+                .replace(/\//g, '÷');
+
+            const item = {
+                id: Date.now(),
+                formula: cleanExpr,
+                result: res
+            };
+
+            history.unshift(item); 
+            updateHistoryUI();
+
+
+            historyBadge.classList.remove('hidden');
+        }
+
+        function updateHistoryUI() {
+            if (history.length === 0) {
+                historyList.innerHTML = '';
+                historyList.appendChild(historyEmptyState);
+                historyEmptyState.classList.remove('hidden');
+                return;
+            }
+
+            historyEmptyState.classList.add('hidden');
+            historyList.innerHTML = '';
+
+            history.forEach(log => {
+                const div = document.createElement('div');
+                div.className = "p-3 rounded-2xl bg-gray-50 dark:bg-slate-900/60 border border-gray-100 dark:border-slate-800 flex flex-col justify-between hover:border-indigo-300 dark:hover:border-indigo-900 transition-colors cursor-pointer group";
+                div.onclick = () => loadHistoryEntry(log.result);
+
+                div.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <span class="text-xs text-gray-400 dark:text-slate-500 break-all select-all pr-2">${log.formula}</span>
+                        <button onclick="copyHistoryValue(event, '${log.result}')" class="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-gray-200 dark:hover:bg-slate-700 transition" title="Copy result">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="text-base font-bold text-slate-800 dark:text-gray-100 mt-1 flex justify-between items-center">
+                        <span class="mono-display select-all">${log.result}</span>
+                        <span class="text-[9px] text-indigo-500 font-semibold uppercase tracking-wider opacity-0 group-hover:opacity-100 transition-opacity">Apply</span>
+                    </div>
+                `;
+                historyList.appendChild(div);
+            });
+        }
+
+        function clearHistory() {
+            history = [];
+            updateHistoryUI();
+            showToast("History cleared");
+        }
+
+        function loadHistoryEntry(val) {
+            expression = val;
+            evaluated = false;
+            updateDisplay();
+            previewResult();
+            showToast("Result loaded to display");
+        }
+
+        function copyHistoryValue(event, text) {
+            event.stopPropagation();
+            
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast("Copied result!");
+            } catch (err) {
+                showToast("Failed to copy", false);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const key = e.key;
+
+            animateKeyPress(key);
+
+            if (key >= '0' && key <= '9') {
+                appendCharacter(key);
+            } else if (key === '.') {
+                appendCharacter('.');
+            } else if (key === '+') {
+                appendCharacter('+');
+            } else if (key === '-') {
+                appendCharacter('-');
+            } else if (key === '*') {
+                appendCharacter('×');
+            } else if (key === '/') {
+                e.preventDefault(); 
+                appendCharacter('÷');
+            } else if (key === '%') {
+                appendCharacter('%');
+            } else if (key === 'Enter' || key === '=') {
+                e.preventDefault();
+                evaluateExpression();
+            } else if (key === 'Backspace') {
+                deleteLast();
+            } else if (key === 'Escape') {
+                clearAll();
+            } else if (key === '(' || key === ')') {
+                if (isScientific) {
+                    appendCharacter(key);
+                }
+            } else if (key === '^' && isScientific) {
+                appendCharacter('^');
+            }
+        });
+
+        function animateKeyPress(key) {
+            let selector = `button[data-key="${key}"]`;
+            
+            if (key === 'Enter') selector = `button[data-key="="]`;
+            if (key === '*') selector = `button[data-key="*"]`;
+            if (key === '/') selector = `button[data-key="/"]`;
+            if (key === 'Escape') selector = `button[data-key="clear"]`;
+            if (key === 'Backspace') selector = `button[data-key="backspace"]`;
+
+            const btn = document.querySelector(selector);
+            if (btn) {
+                btn.classList.add('btn-active-kbd');
+                setTimeout(() => {
+                    btn.classList.remove('btn-active-kbd');
+                }, 120);
+            }
+        }
+    </script>
+</body>
+</html>
